@@ -1,0 +1,175 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Barcha Kurslar</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: #111827;
+            padding: 50px;
+        }
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-size: 3em;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+        }
+        .course {
+            background: #fff;
+            border-radius: 15px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .course:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 18px 30px rgba(0,0,0,0.25);
+        }
+        h2 {
+            margin-top: 0;
+            color: #1f2937;
+            font-size: 1.8em;
+        }
+        p {
+            color: #4b5563;
+            line-height: 1.6;
+            margin: 10px 0 20px 0;
+        }
+        .buttons {
+            margin-top: 15px;
+        }
+        button {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #b91c1c;
+            transform: scale(1.05);
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+        .students-header {
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            user-select: none;
+            color: #1f2937;
+        }
+        .students-list {
+            display: none;
+            margin-top: 8px;
+            list-style: none;
+            padding-left: 15px;
+            color: #374151;
+        }
+        .students-list li {
+            padding: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Barcha Kurslar</h1>
+
+    {% for course in courses %}
+    <div class="course">
+        <h2>{{ course.title }}</h2>
+        <p>{{ course.desc }}</p>
+
+        <div class="students-header" onclick="toggleStudents(this)">
+            Talabalar (bosib ko‘rish)
+        </div>
+        <ul class="students-list">
+            {% for student in course.students.all %}
+                <li>{{ student.name }} ({{ student.age }} yosh)</li>
+            {% empty %}
+                <li>Bu kursga hali talaba qo‘shilmagan</li>
+            {% endfor %}
+        </ul>
+
+        <div class="buttons">
+            <button onclick="deleteCourse('{{ course.title }}')">O'chirish</button>
+            <button disabled><a href="{% url 'addcourse'%}">Qushish</a></button>
+            <button disabled>Update</button>
+            <button disabled>Boshqa</button>
+        </div>
+    </div>
+    {% empty %}
+        <p style="text-align:center; font-size:1.2em; color:#f3f4f6;">Hozircha kurslar mavjud emas.</p>
+    {% endfor %}
+
+<script>
+function toggleStudents(header) {
+    const list = header.nextElementSibling;
+    list.style.display = list.style.display === 'block' ? 'none' : 'block';
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrfToken = getCookie('csrftoken');
+
+function deleteCourse(title) {
+    if (!confirm(`'${title}' kursini o'chirmoqchimisiz?`)) return;
+
+    fetch('/courses/delete/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({title: title})
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert(`'${title}' kursi o'chirildi!`);
+            location.reload();
+        } else {
+            alert("Xatolik yuz berdi!");
+        }
+    })
+    .catch(err => alert("Xatolik yuz berdi!"));
+}
+</script>
+</body>
+</html>
+
